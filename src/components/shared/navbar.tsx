@@ -155,6 +155,13 @@ export default function Navbar() {
   const pathname = usePathname();
   const { isRefetching, isPending, data: user } = authClient.useSession();
 
+  // /chat/* // TODO: reorganize chat outside (root) then navbar not reflected
+  const isChatPage = pathname.startsWith('/chat/');
+
+  if (isChatPage) {
+    return null;
+  }
+
   return (
     <header
       className={cn('py-4', 'bg-background', 'shadow-sm sticky top-0 z-50')}>
@@ -185,7 +192,7 @@ export default function Navbar() {
                           'bg-transparent hover:bg-transparent',
                           'focus:bg-transparent',
                           'data-active:bg-transparent border-b-2 border-transparent',
-                          pathname === item.url && 'border-b-2 border-current'
+                          pathname === item.url && 'border-b-2 border-current',
                         )}>
                         <Link prefetch href={item.url as Route}>
                           {item.title}
@@ -263,7 +270,7 @@ export default function Navbar() {
                               'focus:bg-transparent',
                               'data-active:bg-transparent border-b-2 border-transparent',
                               pathname === item.url &&
-                                'border-b-2 border-current'
+                                'border-b-2 border-current',
                             )}>
                             <Link prefetch href={item.url as Route}>
                               {item.title}

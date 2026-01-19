@@ -23,7 +23,7 @@ export function usePublicListings() {
 export function usePublicListing(listingId: string) {
   const trpc = useTRPC();
   return useSuspenseQuery(
-    trpc.listings.getPublicListing.queryOptions({ id: listingId })
+    trpc.listings.getPublicListing.queryOptions({ id: listingId }),
   );
 }
 
@@ -43,10 +43,10 @@ export function useCreateListing() {
           description: `Your listing "${data.title}" has been created.`,
         });
         queryClient.invalidateQueries(
-          trpc.listings.getMyListings.queryOptions()
+          trpc.listings.getMyListings.queryOptions(),
         );
         queryClient.invalidateQueries(
-          trpc.listings.getPublicListings.queryOptions()
+          trpc.listings.getPublicListings.queryOptions(),
         );
       },
       onError: (error) => {
@@ -54,7 +54,7 @@ export function useCreateListing() {
           description: error.message,
         });
       },
-    })
+    }),
   );
 }
 
@@ -72,13 +72,13 @@ export function useUpdateListing() {
           description: `Your listing has been updated.`,
         });
         queryClient.invalidateQueries(
-          trpc.listings.getMyListings.queryOptions()
+          trpc.listings.getMyListings.queryOptions(),
         );
         queryClient.invalidateQueries(
-          trpc.listings.getPublicListings.queryOptions()
+          trpc.listings.getPublicListings.queryOptions(),
         );
         queryClient.invalidateQueries(
-          trpc.listings.getMyListing.queryOptions({ id: variables.id })
+          trpc.listings.getMyListing.queryOptions({ id: variables.id }),
         );
       },
       onError: (error) => {
@@ -86,7 +86,7 @@ export function useUpdateListing() {
           description: error.message,
         });
       },
-    })
+    }),
   );
 }
 
@@ -104,10 +104,10 @@ export function useDeleteListing() {
           description: `Your listing has been deleted.`,
         });
         queryClient.invalidateQueries(
-          trpc.listings.getMyListings.queryOptions()
+          trpc.listings.getMyListings.queryOptions(),
         );
         queryClient.invalidateQueries(
-          trpc.listings.getPublicListings.queryOptions()
+          trpc.listings.getPublicListings.queryOptions(),
         );
       },
       onError: (error) => {
@@ -115,7 +115,7 @@ export function useDeleteListing() {
           description: error.message,
         });
       },
-    })
+    }),
   );
 }
 
@@ -126,7 +126,7 @@ export function useGetMyListing(listingId: string) {
   const trpc = useTRPC();
 
   return useSuspenseQuery(
-    trpc.listings.getMyListing.queryOptions({ id: listingId })
+    trpc.listings.getMyListing.queryOptions({ id: listingId }),
   );
 }
 
@@ -137,4 +137,40 @@ export function useGetMyListings() {
   const trpc = useTRPC();
 
   return useSuspenseQuery(trpc.listings.getMyListings.queryOptions());
+}
+
+/**
+ * Hook to initiate chat with seller
+ */
+export function useInitiateChatWithSeller() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    trpc.listings.initiateChatWithSeller.mutationOptions({
+      onSuccess: () => {
+        toast.success('Chat initiated successfully!', {
+          description: `You can now chat with the seller.`,
+        });
+        queryClient.invalidateQueries(
+          trpc.listings.getMyListings.queryOptions(),
+        );
+      },
+      onError: (error) => {
+        toast.error('Failed to initiate chat.', {
+          description: error.message,
+        });
+      },
+    }),
+  );
+}
+
+/**
+ * Hook to get chat sessions for buyer
+ */
+export function useGetChatSession({ sellerId }: { sellerId: string }) {
+  const trpc = useTRPC();
+  return useSuspenseQuery(
+    trpc.listings.getChatSession.queryOptions({ sellerId }),
+  );
 }

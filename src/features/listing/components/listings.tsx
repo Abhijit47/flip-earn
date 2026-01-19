@@ -71,9 +71,14 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
+import { toast } from 'sonner';
 import {
   useGetMyListings,
+  useInitiateChatWithSeller,
   usePublicListing,
   usePublicListings,
 } from '../hooks/use-listings';
@@ -304,7 +309,7 @@ export function ListingDetails({ id }: { id: string }) {
     <Card className='rounded-none border-none shadow-none bg-transparent'>
       <div className={'grid grid-cols-12 gap-6'}>
         <ListingDeatils listing={listing} />
-        <ListingSellerInfo seller={listing.owner} />
+        <ListingSellerInfo seller={listing.owner} listingId={listing.id} />
       </div>
     </Card>
   );
@@ -481,11 +486,39 @@ export function ListingDeatils({ listing }: { listing: SelectListing }) {
   );
 }
 
-export function ListingSellerInfo({
-  seller,
-}: {
+type ListingSellerInfoProps = {
   seller: Pick<SelectUser, 'id' | 'name' | 'email' | 'image' | 'createdAt'>;
-}) {
+  listingId: string;
+};
+
+export function ListingSellerInfo(props: ListingSellerInfoProps) {
+  const { seller, listingId } = props;
+
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+
+  const { mutateAsync } = useInitiateChatWithSeller();
+
+  function handleChatSession() {
+    startTransition(async () => {
+      const res = await mutateAsync({
+        listingId,
+        sellerId: seller.id,
+      });
+
+      if (!res) {
+        toast.error('Failed to start chat session. Please try again.');
+        return;
+      }
+
+      // Redirect to chat page
+      toast.success('Starting chat session...', {
+        description: 'Redirecting to chat interface',
+      });
+      router.push(`/chat/${seller.id}`);
+    });
+  }
+
   return (
     <div className={'col-span-full xl:col-span-3'}>
       <Card className={'gap-2'}>
@@ -518,13 +551,20 @@ export function ListingSellerInfo({
           </CardDescription>
         </CardContent>
         <CardFooter className={'w-full'}>
-          <Link
-            href={`/chat/${seller.id}`}
-            className={buttonVariants({
-              className: 'w-full justify-center',
-            })}>
-            <IconMessages className={'size-4'} /> Chat
-          </Link>
+          <Button
+            onClick={handleChatSession}
+            className='w-full justify-center'
+            disabled={isPending}>
+            {isPending ? (
+              <span className={'inline-flex items-center gap-2'}>
+                Starting Chat <Spinner className={'size-4'} />
+              </span>
+            ) : (
+              <span className={'inline-flex items-center gap-2'}>
+                <IconMessages className={'size-4'} /> Chat
+              </span>
+            )}
+          </Button>
         </CardFooter>
       </Card>
     </div>

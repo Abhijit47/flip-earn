@@ -198,9 +198,10 @@ export const listing = pgTable('listing', {
 export const chat = pgTable('chat', {
   id: uuid().defaultRandom().primaryKey().unique().notNull(),
   listingId: uuid('listing_id').notNull(),
-  userId: uuid('user_id').notNull(),
-  message: text('message').notNull(),
-  sender: varchar('sender').notNull(), // 'owner' or 'buyer'
+  buyerId: uuid('buyer_id').notNull(),
+  sellerId: uuid('seller_id').notNull(),
+  channelId: varchar('channel_id').notNull(),
+  channelType: varchar('channel_type').notNull(),
   messageSent: integer('message_sent').default(0),
   messageReceived: integer('message_received').default(0),
   ...timeStamps,
@@ -297,9 +298,15 @@ export const chatRelations = relations(chat, ({ one }) => ({
     fields: [chat.listingId],
     references: [listing.id],
   }),
-  user: one(user, {
-    fields: [chat.userId],
+  buyer: one(user, {
+    fields: [chat.buyerId],
     references: [user.id],
+    relationName: 'buyer',
+  }),
+  seller: one(user, {
+    fields: [chat.sellerId],
+    references: [user.id],
+    relationName: 'seller',
   }),
 }));
 
