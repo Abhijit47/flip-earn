@@ -20,6 +20,19 @@ export const authClient = createAuthClient({
   ],
 });
 
-export const { signIn, signUp, useSession, signOut } = createAuthClient();
+export const { signIn, signUp, useSession, signOut } = createAuthClient({
+  baseURL: 'http://localhost:3000',
+  plugins: [
+    adminClient({
+      ac,
+      roles: {
+        admin,
+        user,
+        // myCustomRole,
+      },
+    }),
+    inferAdditionalFields<typeof auth>(),
+  ],
+});
 
 export type Session = (typeof authClient.$Infer)['Session'];

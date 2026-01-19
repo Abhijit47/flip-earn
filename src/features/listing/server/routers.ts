@@ -1,5 +1,7 @@
+import { streamClient } from '@/configs/streamConfig';
 import { db } from '@/drizzle/db';
-import { listing } from '@/drizzle/schema';
+import { chat, listing } from '@/drizzle/schema';
+import { generateChannelId } from '@/lib/helper';
 import {
   listingId,
   listingSchema,
@@ -11,7 +13,7 @@ import {
   protectedProcedure,
 } from '@/trpc/init';
 import { TRPCError } from '@trpc/server';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import z from 'zod';
 
 export const listingRouter = createTRPCRouter({
@@ -236,4 +238,104 @@ export const listingRouter = createTRPCRouter({
       throw error;
     }
   }),
+
+  initiateChatWithSeller: protectedProcedure
+    .input(
+      z.object({
+        listingId: z.string(),
+        sellerId: z.string(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const buyer = ctx.auth;
+
+      const { sellerId, listingId } = input;
+
+      try {
+        // 1️⃣: find any existing chat session between buyer and seller
+        const existingChat = await db.query.chat.findFirst({
+          where: or(
+            and(eq(chat.buyerId, buyer.user.id), eq(chat.sellerId, sellerId)),
+            and(eq(chat.buyerId, sellerId), eq(chat.sellerId, buyer.user.id)),
+          ),
+        });
+
+        if (!existingChat) {
+          // 2️⃣: Deterministic channel ID
+          const channelId = generateChannelId(
+            buyer.user.id,
+            sellerId,
+            32,
+            'chat',
+          );
+
+          // 3️⃣: Create or get the channel
+          const channelInstance = streamClient.channel('messaging', channelId, {
+            members: [buyer.user.id, sellerId],
+            created_by_id: buyer.user.id, // or ownerId, doesn't matter
+          });
+
+          // 4️⃣: Create the channel in Stream Chat
+          await channelInstance.create();
+
+          // 5️⃣: Insert chat record in our database
+          const [result] = await db
+            .insert(chat)
+            .values({
+              listingId,
+              buyerId: buyer.user.id,
+              sellerId,
+              channelId,
+              channelType: 'messaging',
+              messageSent: 0,
+              messageReceived: 0,
+            })
+            .returning({ id: chat.id });
+
+          if (!result.id) {
+            throw new TRPCError({
+              code: 'INTERNAL_SERVER_ERROR',
+              message: 'Failed to create chat record in database',
+            });
+          }
+        }
+
+        return true;
+      } catch (error) {
+        console.error('Error initiating chat with seller:', error);
+        return false;
+      }
+    }),
+
+  getChatSession: protectedProcedure
+    .input(z.object({ sellerId: z.string() }))
+    .query(async ({ input, ctx }) => {
+      const buyerDetails = ctx.auth;
+      try {
+        const chatSession = await db.query.chat.findFirst({
+          where: or(
+            and(
+              eq(chat.buyerId, buyerDetails.user.id),
+              eq(chat.sellerId, input.sellerId),
+            ),
+            and(
+              eq(chat.buyerId, input.sellerId),
+              eq(chat.sellerId, buyerDetails.user.id),
+            ),
+          ),
+        });
+
+        if (!chatSession) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'Chat session not found.',
+          });
+        }
+
+        return chatSession;
+      } catch (error) {
+        console.error('Error fetching chat session:', error);
+        throw error;
+      }
+    }),
 });

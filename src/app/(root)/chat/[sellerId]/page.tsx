@@ -1,8 +1,8 @@
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card';
 import { requireAuth } from '@/lib/require-auth';
-import { ChevronLeftCircle } from 'lucide-react';
-import Link from 'next/link';
+
+import 'stream-chat-react/dist/css/v2/index.css';
+import { LazyStreamChatInterface } from './_components';
+import './chat-layout.css';
 
 type PageProps = {
   params: Promise<{ sellerId: string }>;
@@ -10,30 +10,12 @@ type PageProps = {
 };
 
 export default async function ChatWithSellerPage({ params }: PageProps) {
-  await requireAuth();
+  const { user } = await requireAuth();
   const sellerId = (await params).sellerId;
 
   return (
-    <main className={'container max-w-[85em] mx-auto px-4'}>
-      <Card className='rounded-none border-none shadow-none bg-transparent'>
-        <CardHeader className={'px-0'}>
-          <CardTitle className={'inline-flex items-center gap-2'}>
-            <Link
-              href={'/'}
-              className={buttonVariants({
-                variant: 'outline',
-                size: 'icon-sm',
-              })}>
-              <ChevronLeftCircle className='h-5 w-5' />
-            </Link>
-            <h2>Chat with Seller {sellerId}</h2>
-          </CardTitle>
-
-          <CardAction>
-            <Button>Action</Button>
-          </CardAction>
-        </CardHeader>
-      </Card>
+    <main className={'h-dvh'}>
+      <LazyStreamChatInterface user={user} sellerId={sellerId} />
     </main>
   );
 }

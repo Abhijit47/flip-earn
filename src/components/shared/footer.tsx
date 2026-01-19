@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
@@ -9,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 const footerLinks: {
   title: string;
@@ -41,6 +44,15 @@ const footerLinks: {
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // /chat/*
+  const isChatPage = pathname.startsWith('/chat/');
+
+  if (isChatPage) {
+    return null;
+  }
+
   return (
     <footer className='border-t'>
       <div className='max-w-[85em] mx-auto px-4'>
