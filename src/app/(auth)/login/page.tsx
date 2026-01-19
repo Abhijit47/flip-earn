@@ -1,5 +1,6 @@
 import { GalleryVerticalEnd } from 'lucide-react';
 
+import { FloatingPathsBackground } from '@/components/extended/floating-paths';
 import LoginForm from '@/components/login-form';
 import Link from 'next/link';
 
@@ -22,11 +23,18 @@ export default function LoginPage() {
         </div>
       </div>
       <div className='bg-muted relative hidden lg:block'>
-        <img
-          src='/placeholder.svg'
-          alt='Image'
-          className='absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale'
-        />
+        <FloatingPathsBackground
+          className='flex aspect-square w-full h-full items-center justify-center'
+          position={-1}>
+          <div className='z-10 space-y-4 text-center lg:space-y-6'>
+            <Link href='/' className='flex items-center gap-2 font-medium'>
+              <div className='bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md'>
+                <GalleryVerticalEnd className='size-4' />
+              </div>
+              FlipEarn Inc.
+            </Link>
+          </div>
+        </FloatingPathsBackground>
       </div>
     </div>
   );
