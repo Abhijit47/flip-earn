@@ -1,0 +1,1 @@
+ALTER TABLE "user" ALTER COLUMN "stream_token" SET DATA TYPE varchar;

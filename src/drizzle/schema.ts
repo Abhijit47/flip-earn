@@ -90,6 +90,9 @@ export const user = pgTable('user', {
     .notNull(),
   earned: integer('earned').default(0),
   withdrawn: integer('withdrawn').default(0),
+  streamToken: varchar('stream_token'),
+  expireTime: timestamp('expire_time'),
+  issuedAt: timestamp('issued_at'),
 });
 
 export const session = pgTable(
@@ -175,6 +178,7 @@ export const listing = pgTable('listing', {
   verified: boolean('verified').default(false),
   monetized: boolean('monetized').default(false),
   country: varchar('country'),
+  currency: varchar('currency'),
   ageRange: ageRangeEnum('age_range').notNull(),
   status: statusEnum('status').default('active'),
   featured: boolean('featured').default(false),

@@ -34,7 +34,7 @@ export const listingRouter = createTRPCRouter({
 
   // Get one listing by ID - public
   getPublicListing: baseProcedure
-    .input(z.object({ id: z.uuid() }))
+    .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       const auth = await ctx;
       const listingItem = await db.query.listing.findFirst({
@@ -55,7 +55,7 @@ export const listingRouter = createTRPCRouter({
           if (auth?.user?.id) {
             return and(
               eq(fields.id, input.id),
-              ne(fields.ownerId, auth.user.id)
+              ne(fields.ownerId, auth.user.id),
             );
           } else {
             return undefined;
@@ -205,7 +205,7 @@ export const listingRouter = createTRPCRouter({
         const [deleteListing] = await db
           .delete(listing)
           .where(
-            and(eq(listing.id, input.id), eq(listing.ownerId, auth.user.id))
+            and(eq(listing.id, input.id), eq(listing.ownerId, auth.user.id)),
           )
           .returning({ id: listing.id });
 

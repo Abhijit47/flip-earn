@@ -77,7 +77,7 @@ export const listingSchema = z
   .extend(screenshotsProofSchema.shape);
 
 export const updateListingSchema = z
-  .object({ id: z.uuid() })
+  .object({ id: z.string() })
   .extend(listingSchema.shape);
 //listingSchema.partial();
 
