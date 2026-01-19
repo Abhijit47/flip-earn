@@ -1,10 +1,12 @@
 import { betterAuth, User } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { createAuthMiddleware } from 'better-auth/api';
+import { nextCookies } from 'better-auth/next-js';
+import { admin as adminPlugin } from 'better-auth/plugins';
 
 import { db } from '@/drizzle/db';
 import * as schema from '@/drizzle/schema';
-import { createAuthMiddleware } from 'better-auth/api';
-import { nextCookies } from 'better-auth/next-js';
+import { ac, admin, user } from './permissions';
 import { generateUserToken } from './services/stream';
 
 export const auth = betterAuth({
@@ -46,6 +48,16 @@ export const auth = betterAuth({
     },
   },
 
+  session: {
+    storeSessionInDatabase: true,
+    preserveSessionInDatabase: true,
+    cookieCache: {
+      maxAge: 60 * 60 * 24, // 1 day
+      enabled: true,
+      refreshCache: true,
+    },
+  },
+
   user: {
     additionalFields: {
       earned: {
@@ -84,7 +96,16 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()], // make sure this is the last plugin in the array
+  plugins: [
+    adminPlugin({
+      ac,
+      roles: {
+        admin,
+        user,
+      },
+    }),
+    nextCookies(),
+  ], // make sure this is the last plugin in the array
 });
 
 export type Session = (typeof auth.$Infer)['Session'];

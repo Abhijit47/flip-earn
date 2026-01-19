@@ -36,8 +36,10 @@ const dbUsers = cache(async () => {
 });
 
 export default async function UsersPage() {
-  const streamUsers = await getStreamUsers();
-  const databaseUsers = await dbUsers();
+  const [streamUsers, databaseUsers] = await Promise.all([
+    getStreamUsers(),
+    dbUsers(),
+  ]);
 
   // combined data for display
   const userData = databaseUsers.map((dbUser) => {
@@ -51,7 +53,7 @@ export default async function UsersPage() {
       streamToken: dbUser.streamToken,
       expiryAt: dbUser.expireTime,
       issuedAt: dbUser.issuedAt,
-      role: streamUser ? streamUser.role : 'N/A',
+      role: dbUser.role,
       lastActive: streamUser ? streamUser.last_active : 'N/A',
     };
   });

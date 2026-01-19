@@ -94,6 +94,7 @@ export const listingRouter = createTRPCRouter({
             verified: input.isVerified,
             monetized: input.isMonetized,
             country: input.country,
+            currency: input.currency,
             ageRange: input.audienceAgeRange,
             status: 'active',
             featured: false,

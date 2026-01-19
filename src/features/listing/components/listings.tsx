@@ -209,7 +209,7 @@ export default function MarketPlaceListingCards({
         className={cn(
           placement === 'marketplace' &&
             'col-span-full w-full content-center lg:col-span-9 grid grid-cols-1',
-          placement === 'homepage' && 'w-full flex flex-col gap-4'
+          placement === 'homepage' && 'w-full flex flex-col gap-4',
         )}>
         <EmptyListing />
       </div>
@@ -220,8 +220,8 @@ export default function MarketPlaceListingCards({
     <div
       className={cn(
         placement === 'marketplace' &&
-          'col-span-full lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-4',
-        placement === 'homepage' && 'w-full flex flex-col gap-4'
+          'col-span-full lg:col-span-9 content-start grid grid-cols-1 md:grid-cols-2 gap-4',
+        placement === 'homepage' && 'w-full flex flex-col gap-4',
       )}>
       {listings.map((list) => (
         <ListingCardV2 key={list.id} list={list} />

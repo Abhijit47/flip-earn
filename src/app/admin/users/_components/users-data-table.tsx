@@ -103,7 +103,7 @@ export const dataSchema = z.object({
   streamToken: z.string().nullable(),
   expiryAt: z.date().nullable(),
   issuedAt: z.date().nullable(),
-  role: z.string().optional(),
+  role: z.string().optional().nullable(),
   lastActive: z.string().optional(),
 });
 
@@ -571,7 +571,7 @@ function TableCellViewer({ item }: { item: UsersTableData }) {
             <div className='grid grid-cols-2 gap-4'>
               <div className='flex flex-col gap-3'>
                 <Label htmlFor='type'>Role</Label>
-                <Select defaultValue={item.role}>
+                <Select defaultValue={item.role ?? 'user'}>
                   <SelectTrigger id='type' className='w-full'>
                     <SelectValue placeholder='Select a type' />
                   </SelectTrigger>
