@@ -29,6 +29,13 @@
       "when": 1768499102773,
       "tag": "0003_worthless_thunderbolt",
       "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1768807180480,
+      "tag": "0004_nosy_tyrannus",
+      "breakpoints": false
     }
   ]
 }

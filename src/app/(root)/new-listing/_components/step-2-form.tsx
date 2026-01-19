@@ -1,5 +1,5 @@
 import {
-  Country,
+  // type Country,
   CountryDropdown,
 } from '@/components/extended/country-dropdown';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -23,11 +23,11 @@ import {
   AccountMetricsValues,
   ageRanges,
 } from '@/lib/validators/listing-schemas';
-import { useState } from 'react';
+// import { useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
 export default function Step2Form() {
-  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+  // const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const form = useFormContext<AccountMetricsValues>();
 
   return (
@@ -143,7 +143,10 @@ export default function Step2Form() {
                   defaultValue={field.value}
                   onChange={(country) => {
                     field.onChange(country.alpha3);
-                    setSelectedCountry(country);
+                    const currency =
+                      (country?.currencies[0] as string) ?? 'USD';
+                    form.setValue('currency', currency);
+                    // setSelectedCountry(country);
                   }}
                   aria-invalid={fieldState.invalid}
                 />

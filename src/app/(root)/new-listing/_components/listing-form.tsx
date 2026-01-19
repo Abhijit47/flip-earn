@@ -48,6 +48,7 @@ export default function ListingForm() {
       engagementRate: 46, // TODO Make changes to float
       monthlyViews: 50000,
       country: 'india',
+      currency: 'inr',
       audienceAgeRange: '18-24',
       isVerified: true,
       isMonetized: false,

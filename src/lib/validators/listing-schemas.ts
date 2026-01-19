@@ -55,6 +55,7 @@ const accountMetricsSchema = z.object({
   engagementRate: z.number().positive().min(1).max(100),
   monthlyViews: z.number().positive().min(1),
   country: z.string().min(2).max(50),
+  currency: z.string(),
   audienceAgeRange: z.enum(ageRanges),
   isVerified: z.boolean(),
   isMonetized: z.boolean(),
