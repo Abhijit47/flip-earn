@@ -1,5 +1,6 @@
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card';
+import { requireAuth } from '@/lib/require-auth';
 import { ChevronLeftCircle } from 'lucide-react';
 import Link from 'next/link';
 
@@ -9,6 +10,7 @@ type PageProps = {
 };
 
 export default async function ChatWithSellerPage({ params }: PageProps) {
+  await requireAuth();
   const sellerId = (await params).sellerId;
 
   return (

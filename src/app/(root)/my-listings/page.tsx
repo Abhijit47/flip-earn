@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/item';
 import { Listings } from '@/features/listing/components/listings';
 import { prefetchMyListings } from '@/features/listing/server/prefetch';
+import { requireAuth } from '@/lib/require-auth';
 import { HydrateClient } from '@/trpc/server';
 import {
   IconMoneybag,
@@ -27,7 +28,9 @@ import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { SectionCards } from './_components/section-cards';
 
-export default function MyListingsPage() {
+export default async function MyListingsPage() {
+  await requireAuth();
+
   prefetchMyListings();
 
   return (

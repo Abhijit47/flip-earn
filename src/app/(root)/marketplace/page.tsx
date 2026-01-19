@@ -2,6 +2,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card';
 import MarketPlaceListingCards from '@/features/listing/components/listings';
 import { prefetchPublicListings } from '@/features/listing/server/prefetch';
+import { requireAuth } from '@/lib/require-auth';
 import { HydrateClient } from '@/trpc/server';
 import { ChevronLeftCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -10,7 +11,8 @@ import { ErrorBoundary } from 'react-error-boundary';
 import Filters from './_components/filters';
 import { FiltersDialog } from './_components/filters-dialog';
 
-export default function MarketPlacePage() {
+export default async function MarketPlacePage() {
+  await requireAuth();
   prefetchPublicListings();
 
   return (

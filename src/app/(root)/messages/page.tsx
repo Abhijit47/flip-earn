@@ -6,9 +6,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { requireAuth } from '@/lib/require-auth';
 import Link from 'next/link';
 
-export default function MessagesPage() {
+export default async function MessagesPage() {
+  await requireAuth();
+
   return (
     <main className={'container max-w-[85em] mx-auto px-4'}>
       <Card className='flex flex-1 flex-col rounded-none border-none shadow-none bg-transparent'>

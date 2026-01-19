@@ -1,5 +1,6 @@
 import { ListingDetails } from '@/features/listing/components/listings';
 import { prefetchPublicListing } from '@/features/listing/server/prefetch';
+import { requireAuth } from '@/lib/require-auth';
 import { HydrateClient } from '@/trpc/server';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -9,6 +10,7 @@ type PageProps = {
 };
 
 export default async function ListingPage({ params }: PageProps) {
+  await requireAuth();
   const listingId = (await params).listingId;
   prefetchPublicListing(listingId);
 
