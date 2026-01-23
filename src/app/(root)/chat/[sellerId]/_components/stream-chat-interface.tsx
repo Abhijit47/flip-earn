@@ -2,13 +2,12 @@
 
 import data from '@emoji-mart/data';
 import { init, SearchIndex } from 'emoji-mart';
-import { Loader } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { ChannelFilters, ChannelOptions, ChannelSort } from 'stream-chat';
 import {
   Channel,
-  // ChannelList,
+  ChannelList,
   Chat,
   // LoadingIndicator,
   MessageInput,
@@ -19,9 +18,13 @@ import {
 } from 'stream-chat-react';
 import { EmojiPicker } from 'stream-chat-react/emojis';
 
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { Spinner } from '@/components/ui/spinner';
 import { useGetChatSession } from '@/features/listing/hooks/use-listings';
 import { Session } from '@/lib/auth-client';
-import CustomChannelHeader from './custom-channel-header';
+import { ChatHeader } from './chat-header';
+import ChatSidebar from './chat-sidebar';
+import CustomChannelPreview from './custom-channel-preview';
 import FreeTierMessage from './free-tier-message';
 
 type Props = {
@@ -102,12 +105,37 @@ export default function StreamChatInterface(props: Props) {
     isRefetching,
   } = useGetChatSession({ sellerId });
 
+  // Watch the channel when the sellerId changes
+  useEffect(() => {
+    if (!chatClient || !chatSession) return;
+
+    const chatChannel = chatClient.channel(
+      chatSession.channelType,
+      chatSession.channelId,
+    );
+
+    const watchChannel = async () => {
+      try {
+        await chatChannel.watch();
+      } catch (error) {
+        console.error('Error watching channel:', error);
+      }
+    };
+
+    watchChannel();
+
+    return () => {
+      // Cleanup: stop watching when component unmounts or sellerId changes
+      chatChannel.stopWatching().catch(console.error);
+    };
+  }, [chatClient, chatSession, sellerId]);
+
   if (!chatClient || isLoading || isFetching || isRefetching)
     return (
       <div className={'h-dvh flex items-center justify-center'}>
         <span className={'sr-only'}>Setting up client & connection...</span>
         {/* <LoadingIndicator color='bg-primary' size={20} /> */}
-        <Loader className='animate-spin size-8' />
+        <Spinner className='size-8' />
       </div>
     );
 
@@ -117,53 +145,74 @@ export default function StreamChatInterface(props: Props) {
   );
 
   // channel list filters/sort/options are unused here because we open a specific channel
-  // eslint-disable-next-line
   const filters: ChannelFilters = {
-    members: { $in: [user.id, sellerId] },
+    members: { $in: [user.id] },
   };
-  // eslint-disable-next-line
   const sort: ChannelSort = { last_message_at: -1 };
-  // eslint-disable-next-line
-  const options: ChannelOptions = { limit: 10 };
+  const options: ChannelOptions = { limit: 10, watch: true, presence: true };
 
   const currentTheme = theme === 'system' ? 'dark' : theme;
 
   const isFreeTierLimitReached = false; // Replace with actual logic to determine if the limit is reached
 
   return (
-    <div className={'h-dvh w-full'}>
+    <SidebarProvider
+      style={
+        {
+          '--sidebar-width': 'calc(var(--spacing) * 72)',
+          '--header-height': 'calc(var(--spacing) * 16)',
+        } as React.CSSProperties
+      }>
       <Chat
         // customClasses={{ messageList: 'relative' }}
         theme={`str-chat__theme-${currentTheme}`}
         client={chatClient}>
-        {/* <ChannelList filters={filters} sort={sort} options={options} /> */}
-        <Channel
-          // Input={CustomInput}
-          channel={chatChannel}
-          EmojiPicker={EmojiPicker}
-          emojiSearchIndex={SearchIndex}>
-          <Window>
-            {/* <ChannelHeader
-              live={true}
-              MenuIcon={CustomMenuIcon}
-              // title='Chating...'
-            /> */}
-            <CustomChannelHeader listingId={chatSession.listingId} />
-            <MessageList
-            // head={<UserActivity />}
-            />
-            <MessageInput
-              audioRecordingEnabled={true}
-              {...(isFreeTierLimitReached
-                ? {
-                    Input: () => <FreeTierMessage />,
-                  }
-                : undefined)}
-            />
-          </Window>
-          <Thread />
-        </Channel>
+        <ChatSidebar variant='sidebar'>
+          <ChannelList
+            filters={filters}
+            sort={sort}
+            options={options}
+            showChannelSearch={true}
+            Preview={(previewProps) => (
+              <CustomChannelPreview
+                {...previewProps}
+                currentUserId={user.id}
+                currentSellerId={sellerId}
+              />
+            )}
+          />
+        </ChatSidebar>
+        <SidebarInset className={'md:peer-data-[variant=inset]:m-0!'}>
+          <div className='flex flex-1 flex-col h-dvh w-full'>
+            <div className='@container/main flex flex-1 flex-col gap-2'>
+              <div className='flex flex-col gap-4 md:gap-6 min-h-screen'>
+                <Channel
+                  // Attachment={CustomAttachment}
+                  // AttachmentPreviewList={CustomAttachmentPreviewList}
+                  // ShareLocationDialog={CustomShareLocationDialog}
+                  channel={chatChannel}
+                  EmojiPicker={EmojiPicker}
+                  emojiSearchIndex={SearchIndex}>
+                  <Window>
+                    <ChatHeader listingId={chatSession.listingId} />
+                    <MessageList />
+                    <MessageInput
+                      audioRecordingEnabled={true}
+                      {...(isFreeTierLimitReached
+                        ? {
+                            Input: () => <FreeTierMessage />,
+                          }
+                        : undefined)}
+                      focus={true}
+                    />
+                  </Window>
+                  <Thread />
+                </Channel>
+              </div>
+            </div>
+          </div>
+        </SidebarInset>
       </Chat>
-    </div>
+    </SidebarProvider>
   );
 }
