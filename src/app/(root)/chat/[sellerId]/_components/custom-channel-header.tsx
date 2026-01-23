@@ -4,16 +4,16 @@
 // import { MenuIcon } from 'lucide-react';
 import { AnimatedThemeToggler } from '@/components/extended/animated-theme-toggler';
 import UserDropdown from '@/components/shared/user-dropdown';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useSession } from '@/lib/auth-client';
-import { ArrowLeftCircle } from 'lucide-react';
-import Link from 'next/link';
+// import { ArrowLeftCircle } from 'lucide-react';
+// import Link from 'next/link';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import {
   // Avatar,
   useChannelPreviewInfo,
   useChannelStateContext,
-  useChatContext,
 } from 'stream-chat-react';
 import { Avatar } from './avatar';
 
@@ -35,17 +35,15 @@ type CustomChannelHeaderProps = {
 
 export default function CustomChannelHeader(props: CustomChannelHeaderProps) {
   const { listingId } = props;
-  const { channel, watcher_count } = useChannelStateContext('ChannelHeader');
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { openMobileNav } = useChatContext('ChannelHeader');
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { displayImage, displayTitle, groupChannelDisplayInfo } =
-    useChannelPreviewInfo({
-      channel,
-      // overrideImage,
-      // overrideTitle,
-    });
-  // const { t } = useTranslationContext('ChannelHeader');
+  const { channel, watcher_count, watchers } =
+    useChannelStateContext('ChannelHeader');
+  // const { openMobileNav } = useChatContext('ChannelHeader');
+
+  const { displayImage, displayTitle } = useChannelPreviewInfo({
+    channel,
+    // overrideImage,
+    // overrideTitle,
+  });
 
   // eslint-disable-next-line
   // @ts-ignore
@@ -66,7 +64,7 @@ export default function CustomChannelHeader(props: CustomChannelHeaderProps) {
         <MenuIcon />
       </Button> */}
 
-      <div className='hidden md:block'>
+      {/* <div className='hidden md:block'>
         <Link
           href={`/${listingId}`}
           className={buttonVariants({
@@ -78,15 +76,16 @@ export default function CustomChannelHeader(props: CustomChannelHeaderProps) {
       </div>
 
       <div className='flex items-center md:hidden'>
-        {/* <MobileMenu /> */}
         Mobile Menu
-      </div>
+      </div> */}
+      <SidebarTrigger className='-ml-1' />
       <Avatar
         className='str-chat__avatar--channel-header'
         // groupChannelDisplayInfo={groupChannelDisplayInfo}
         image={displayImage}
         name={displayTitle}
       />
+
       <div className='str-chat__channel-header-end'>
         <p className='str-chat__channel-header-title flex items-center gap-1'>
           {displayTitle}{' '}
@@ -98,18 +97,12 @@ export default function CustomChannelHeader(props: CustomChannelHeaderProps) {
           )}
         </p>
         {subtitle && (
-          <p className='str-chat__channel-header-subtitle'>{subtitle}</p>
+          <p className='str-chat__channel-header-subtitle'>{subtitle}sss</p>
         )}
         <p className='str-chat__channel-header-info'>
           {!live && !!member_count && member_count > 0 && (
-            <>
-              {/* {t('{{ memberCount }} members', {
-                memberCount: member_count,
-              })} */}
-              , {member_count} members
-            </>
+            <>, {member_count} members</>
           )}
-          {/* {t('{{ watcherCount }} online', { watcherCount: watcher_count })} */}
           {watcher_count} online
         </p>
       </div>
